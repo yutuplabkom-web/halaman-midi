@@ -29,13 +29,14 @@
 </head>
 <body>
   <h1>Selamat Datang</h1>
-  <p>Halaman awal statis di GitHub Pages dengan gambar dan pemutar MIDI.</p>
+  <p>Halaman awal di GitHub Pages dengan gambar dan musik MIDI.</p>
 
-  <img src="./assets/cover.jpg" alt="Gambar utama halaman awal" class="hero-img" />
+  <img src="./assets/cover.jpg" alt="Gambar sampul" class="hero-img" />
 
   <div class="player-box">
     <p><strong>Iringan Musik MIDI:</strong></p>
     <midi-player
+      id="bgmPlayer"
       src="./assets/background.mid"
       sound-font
       loop>
@@ -43,5 +44,32 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/focus-visible@5,npm/html-midi-player@1.5.0"></script>
+  <script>
+    const player = document.getElementById("bgmPlayer");
+    let started = false;
+
+    async function startMidi() {
+      if (started || !player) return;
+      try {
+        if (typeof Tone !== "undefined" && Tone.context.state !== "running") {
+          await Tone.start();
+        }
+        if (typeof player.start === "function") {
+          player.start();
+          started = true;
+        }
+      } catch (err) {
+        // Menunggu interaksi pengguna bila diblokir browser
+      }
+    }
+
+    window.addEventListener("load", () => {
+      setTimeout(startMidi, 400);
+    });
+
+    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+      document.addEventListener(evt, startMidi, { once: true });
+    });
+  </script>
 </body>
 </html>
